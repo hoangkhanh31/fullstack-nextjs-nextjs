@@ -20,7 +20,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // call backend
         const res = await sendRequest<IBackendRes<ILogin>>({
           method: "POST",
-          url: "http://localhost:8000/api/v1/auth/login",
+          url: `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/login`,
           body: {
             username: credentials.username,
             password: credentials.password,

@@ -10,3 +10,11 @@ export class CreateAuthDto {
     @IsOptional()
     name: string;
 }
+
+export class VerifyAuthDto {
+    @IsNotEmpty({ message: 'Id không được để trống' })
+    id: string;
+
+    @IsNotEmpty({ message: 'Code không được để trống' })
+    code: string;
+}

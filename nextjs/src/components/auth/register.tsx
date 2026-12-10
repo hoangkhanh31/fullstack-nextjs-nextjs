@@ -3,11 +3,31 @@ import React from 'react';
 import { Button, Col, Divider, Form, Input, notification, Row } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import { sendRequest } from '@/utils/api';
+import { useRouter } from 'next/navigation';
 
 const Register = () => {
+    const router = useRouter();
 
     const onFinish = async (values: any) => {
-
+        const { email, password, name } = values;
+        const res = await sendRequest<IBackendRes<any>>({
+            method: "POST",
+            url: `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/register`,
+            body: {
+                email,
+                password,
+                name,
+            },
+        });
+        if (res?.data) {
+            router.push(`/verify/${res?.data?._id}`);
+        } else {
+            notification.error({
+                message: "Register Error",
+                description: res?.message,
+            })
+        }
     };
 
     return (

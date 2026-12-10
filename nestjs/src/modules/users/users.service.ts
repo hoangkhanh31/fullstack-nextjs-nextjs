@@ -9,7 +9,7 @@ import { hashPasswordHelper } from '@/helpers/helper';
 import aqp from 'api-query-params';
 import dayjs from 'dayjs';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateAuthDto } from '@/auth/dto/create-auth.dto';
+import { CreateAuthDto, VerifyAuthDto } from '@/auth/dto/create-auth.dto';
 
 @Injectable()
 export class UsersService {
@@ -111,6 +111,29 @@ export class UsersService {
       name: name,
       email: email,
       codeId: codeId,
+    }
+  }
+
+  async handleActive(verifyAuthDto: VerifyAuthDto) {
+    const { id, code } = verifyAuthDto;
+    const user = await this.userModel.findOne({
+      _id: id,
+      codeId: code
+    });
+
+    if (!user) {
+      throw new BadRequestException('Mã code không hợp lệ.');
+    }
+
+    //check expire code
+    const isBeforeCheck = dayjs().isBefore(user.codeExpired);
+    if (isBeforeCheck) {
+      await this.userModel.updateOne({_id: id}, {
+        isActive: true,
+      });
+      return true;
+    } else {
+      throw new BadRequestException('Mã code đã hết hạn.');
     }
   }
 }

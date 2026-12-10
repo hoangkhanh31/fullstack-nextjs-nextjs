@@ -3,6 +3,7 @@ import { UsersService } from '@/modules/users/users.service';
 import { comparePasswordHelper } from '@/helpers/helper';
 import { JwtService } from '@nestjs/jwt';
 import { MailerService } from '@nestjs-modules/mailer';
+import { VerifyAuthDto } from './dto/create-auth.dto';
 
 @Injectable()
 export class AuthService {
@@ -48,5 +49,9 @@ export class AuthService {
     });
 
     return user;
+  }
+
+  async verifyEmail(verifyAuthDto: VerifyAuthDto) {
+    return await this.usersService.handleActive(verifyAuthDto);
   }
 }
